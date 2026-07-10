@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Специалисты{% endblock %}
+{% block content %}
+<div class="card">
+    <h2 style="margin-top:0;">Анкеты специалистов</h2>
+    <nav class="tabs">
+        <a href="/admin/ui/specialists" class="{{ 'active' if not status_filter }}">Все</a>
+        <a href="/admin/ui/specialists?status=pending" class="{{ 'active' if status_filter == 'pending' }}">На проверке</a>
+        <a href="/admin/ui/specialists?status=verified" class="{{ 'active' if status_filter == 'verified' }}">Проверенные</a>
+        <a href="/admin/ui/specialists?status=rejected" class="{{ 'active' if status_filter == 'rejected' }}">Отклонённые</a>
+    </nav>
+
+    {% if items %}
+    <table>
+        <thead>
+            <tr><th>Имя</th><th>Город</th><th>Услуги</th><th>Статус</th><th>Действие</th></tr>
+        </thead>
+        <tbody>
+        {% for s in items %}
+            <tr>
+                <td>{{ s.display_name }}{% if s.description %}<br><small style="color:#888">{{ s.description[:150] }}</small>{% endif %}</td>
+                <td>{{ s.city }}{% if s.district %}, {{ s.district }}{% endif %}</td>
+                <td>{{ s.services | join(", ") }}</td>
+                <td><span class="badge {{ s.verification_status.value }}">{{ s.verification_status.value }}</span></td>
+                <td>
+                {% if s.verification_status.value == "pending" %}
+                    <form class="inline" method="post" action="/admin/ui/specialists/{{ s.id }}/approve">
+                        <input type="hidden" name="csrf_token" value="{{ request.cookies.get('csrf_token', '') }}">
+                        <button class="btn-approve" type="submit">✅ Одобрить</button>
+                    </form>
+                    <form class="inline" method="post" action="/admin/ui/specialists/{{ s.id }}/reject" style="margin-top:4px;display:block;">
+                        <input type="hidden" name="csrf_token" value="{{ request.cookies.get('csrf_token', '') }}">
+                        <input type="text" name="notes" placeholder="Причина (необязательно)" style="width:180px;display:inline-block;">
+                        <button class="btn-reject" type="submit">❌ Отклонить</button>
+                    </form>
+                {% else %}
+                    —
+                {% endif %}
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty">Ничего не найдено.</div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Вход{% endblock %}
+{% block content %}
+<div class="card" style="max-width: 360px; margin: 60px auto;">
+    <h2 style="margin-top:0;">Вход в админку</h2>
+    {% if error %}<div class="flash" style="background:#f8d7da;color:#721c24;">{{ error }}</div>{% endif %}
+    <form method="post" action="/admin/ui/login">
+        <p><label>Email<br><input type="email" name="email" required autofocus></label></p>
+        <p><label>Пароль<br><input type="password" name="password" required></label></p>
+        <button class="btn btn-approve" type="submit" style="width:100%;">Войти</button>
+    </form>
+    <p style="text-align:center;margin-top:16px;font-size:13px;">
+        <a href="/admin/ui/setup">Первый запуск? Создать администратора</a>
+    </p>
+</div>
+{% endblock %}

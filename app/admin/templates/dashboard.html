@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Дашборд{% endblock %}
+{% block content %}
+<div class="card">
+    <h2 style="margin-top:0;">Обзор платформы</h2>
+    <div class="stat-grid">
+        <div class="stat"><div class="value">{{ stats.total_users }}</div><div class="label">Пользователей</div></div>
+        <div class="stat"><div class="value">{{ stats.total_specialists }}</div><div class="label">Специалистов</div></div>
+        <div class="stat"><div class="value">{{ stats.verified_specialists }}</div><div class="label">Проверенных</div></div>
+        <div class="stat"><div class="value">{{ stats.requests_on_moderation }}</div><div class="label">Заявок на модерации</div></div>
+        <div class="stat"><div class="value">{{ stats.requests_published }}</div><div class="label">Опубликовано заявок</div></div>
+        <div class="stat"><div class="value">{{ stats.complaints_new }}</div><div class="label">Новых жалоб</div></div>
+        <div class="stat"><div class="value">{{ stats.payments_succeeded_total }}</div><div class="label">Оплачено всего</div></div>
+        <div class="stat"><div class="value">{{ stats.blocked_users }}</div><div class="label">Заблокировано</div></div>
+    </div>
+</div>
+<div class="card">
+    <p>Требуют внимания прямо сейчас:</p>
+    <ul>
+        <li><a href="/admin/ui/requests?status=on_moderation">{{ stats.requests_on_moderation }} заявок на модерации</a></li>
+        <li><a href="/admin/ui/specialists?status=pending">Анкеты специалистов на проверке</a></li>
+        <li><a href="/admin/ui/complaints?status=new">{{ stats.complaints_new }} новых жалоб</a></li>
+    </ul>
+</div>
+{% endblock %}

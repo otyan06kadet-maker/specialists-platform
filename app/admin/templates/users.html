@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Пользователи{% endblock %}
+{% block content %}
+<div class="card">
+    <h2 style="margin-top:0;">Пользователи</h2>
+    <table>
+        <thead>
+            <tr><th>Telegram</th><th>Телефон</th><th>Email</th><th>Роль</th><th>Статус</th><th>Действие</th></tr>
+        </thead>
+        <tbody>
+        {% for u in items %}
+            <tr>
+                <td>{{ u.username or u.telegram_id }}</td>
+                <td>{{ u.phone or "—" }} {% if u.phone_verified %}✅{% endif %}</td>
+                <td>{{ u.email or "—" }} {% if u.email_verified %}✅{% endif %}</td>
+                <td>{{ u.role.value }}</td>
+                <td>{% if u.is_blocked %}<span class="badge blocked">заблокирован</span>{% else %}активен{% endif %}</td>
+                <td>
+                {% if u.is_blocked %}
+                    <form class="inline" method="post" action="/admin/ui/users/{{ u.id }}/unblock">
+                        <input type="hidden" name="csrf_token" value="{{ request.cookies.get('csrf_token', '') }}">
+                        <button class="btn-approve" type="submit">Разблокировать</button>
+                    </form>
+                {% else %}
+                    <form class="inline" method="post" action="/admin/ui/users/{{ u.id }}/block">
+                        <input type="hidden" name="csrf_token" value="{{ request.cookies.get('csrf_token', '') }}">
+                        <input type="text" name="reason" placeholder="Причина" style="width:120px;display:inline-block;">
+                        <button class="btn-reject" type="submit">Заблокировать</button>
+                    </form>
+                {% endif %}
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

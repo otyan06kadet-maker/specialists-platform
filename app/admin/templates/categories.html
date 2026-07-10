@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Категории{% endblock %}
+{% block content %}
+<div class="card">
+    <h2 style="margin-top:0;">Категории услуг</h2>
+    <p style="color:#888;font-size:13px;">Без хотя бы одной активной категории пользователи не смогут создать заявку в боте.</p>
+
+    <form method="post" action="/admin/ui/categories/create" style="display:flex;gap:8px;margin-bottom:20px;">
+        <input type="hidden" name="csrf_token" value="{{ request.cookies.get('csrf_token', '') }}">
+        <input type="text" name="name" placeholder="Название (например: Ремонт)" required style="flex:2;">
+        <input type="text" name="slug" placeholder="slug (например: remont)" required style="flex:1;">
+        <button class="btn-approve" type="submit">➕ Добавить</button>
+    </form>
+
+    {% if items %}
+    <table>
+        <thead><tr><th>Название</th><th>Slug</th><th>Статус</th><th>Действие</th></tr></thead>
+        <tbody>
+        {% for cat in items %}
+            <tr>
+                <td>{{ cat.name }}</td>
+                <td><code>{{ cat.slug }}</code></td>
+                <td>{% if cat.is_active %}<span class="badge published">активна</span>{% else %}<span class="badge rejected">выключена</span>{% endif %}</td>
+                <td>
+                    <form class="inline" method="post" action="/admin/ui/categories/{{ cat.id }}/toggle">
+                        <input type="hidden" name="csrf_token" value="{{ request.cookies.get('csrf_token', '') }}">
+                        <button class="btn-neutral" type="submit">{% if cat.is_active %}Выключить{% else %}Включить{% endif %}</button>
+                    </form>
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty">Категорий пока нет — добавьте хотя бы одну выше, иначе бот не даст создать заявку.</div>
+    {% endif %}
+</div>
+{% endblock %}

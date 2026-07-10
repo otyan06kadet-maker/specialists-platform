@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Первоначальная настройка{% endblock %}
+{% block content %}
+<div class="card" style="max-width: 420px; margin: 40px auto;">
+    <h2 style="margin-top:0;">Первоначальная настройка</h2>
+    {% if already_done %}
+        <p>Администратор уже создан. <a href="/admin/ui/login">Войти</a></p>
+    {% else %}
+        <p style="color:#888;font-size:13px;">
+            Эта форма доступна один раз, пока в системе нет ни одного администратора.
+            Понадобится значение <code>SETUP_SECRET</code> из переменных окружения сервиса.
+        </p>
+        {% if error %}<div class="flash" style="background:#f8d7da;color:#721c24;">{{ error }}</div>{% endif %}
+        <form method="post" action="/admin/ui/setup">
+            <p><label>Setup secret (из переменных окружения)<br><input type="password" name="setup_secret" required></label></p>
+            <p><label>Email администратора<br><input type="email" name="email" required></label></p>
+            <p><label>Пароль администратора<br><input type="password" name="password" required minlength="8"></label></p>
+            <button class="btn-approve" type="submit" style="width:100%;">Создать администратора</button>
+        </form>
+    {% endif %}
+</div>
+{% endblock %}

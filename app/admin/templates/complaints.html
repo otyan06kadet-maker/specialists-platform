@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Жалобы{% endblock %}
+{% block content %}
+<div class="card">
+    <h2 style="margin-top:0;">Жалобы</h2>
+    <nav class="tabs">
+        <a href="/admin/ui/complaints" class="{{ 'active' if not status_filter }}">Все</a>
+        <a href="/admin/ui/complaints?status=new" class="{{ 'active' if status_filter == 'new' }}">Новые</a>
+        <a href="/admin/ui/complaints?status=resolved" class="{{ 'active' if status_filter == 'resolved' }}">Решённые</a>
+    </nav>
+
+    {% if items %}
+    <table>
+        <thead>
+            <tr><th>На что</th><th>Причина</th><th>Статус</th><th>Создана</th><th>Действие</th></tr>
+        </thead>
+        <tbody>
+        {% for c in items %}
+            <tr>
+                <td>{{ c.target_type.value }}<br><small style="color:#888">{{ c.target_id }}</small></td>
+                <td>{{ c.reason }}</td>
+                <td><span class="badge {{ c.status.value }}">{{ c.status.value }}</span></td>
+                <td>{{ c.created_at.strftime("%d.%m.%Y %H:%M") }}</td>
+                <td>
+                {% if c.status.value == "new" %}
+                    <form class="inline" method="post" action="/admin/ui/complaints/{{ c.id }}/resolve">
+                        <input type="hidden" name="csrf_token" value="{{ request.cookies.get('csrf_token', '') }}">
+                        <button class="btn-approve" type="submit">✅ Решено</button>
+                    </form>
+                    <form class="inline" method="post" action="/admin/ui/complaints/{{ c.id }}/dismiss">
+                        <input type="hidden" name="csrf_token" value="{{ request.cookies.get('csrf_token', '') }}">
+                        <button class="btn-neutral" type="submit">🗑 Отклонить</button>
+                    </form>
+                {% else %}
+                    —
+                {% endif %}
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty">Ничего не найдено.</div>
+    {% endif %}
+</div>
+{% endblock %}
