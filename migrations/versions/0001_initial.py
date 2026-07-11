@@ -23,21 +23,23 @@ down_revision: Union[str, None] = None
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
-user_role = postgresql.ENUM("user", "specialist", "admin", name="user_role")
-verification_status = postgresql.ENUM("unverified", "pending", "verified", "rejected", name="verification_status")
-request_status = postgresql.ENUM("draft", "on_moderation", "published", "rejected", "closed", "archived", name="request_status")
-response_status = postgresql.ENUM("sent", "accepted", "declined", name="response_status")
-complaint_status = postgresql.ENUM("new", "in_review", "resolved", "dismissed", name="complaint_status")
-complaint_target_type = postgresql.ENUM("request", "specialist", "user", "review", name="complaint_target_type")
+user_role = postgresql.ENUM("user", "specialist", "admin", name="user_role", create_type=False)
+verification_status = postgresql.ENUM("unverified", "pending", "verified", "rejected", name="verification_status", create_type=False)
+request_status = postgresql.ENUM("draft", "on_moderation", "published", "rejected", "closed", "archived", name="request_status", create_type=False)
+response_status = postgresql.ENUM("sent", "accepted", "declined", name="response_status", create_type=False)
+complaint_status = postgresql.ENUM("new", "in_review", "resolved", "dismissed", name="complaint_status", create_type=False)
+complaint_target_type = postgresql.ENUM("request", "specialist", "user", "review", name="complaint_target_type", create_type=False)
 payment_type = postgresql.ENUM(
-    "profile_listing", "profile_boost", "request_access", "advertisement", "subscription", name="payment_type"
+    "profile_listing", "profile_boost", "request_access", "advertisement", "subscription", name="payment_type",
+    create_type=False,
 )
-payment_status = postgresql.ENUM("pending", "succeeded", "failed", "refunded", name="payment_status")
-payment_provider = postgresql.ENUM("stripe", "przelewy24", "payu", "fondy", name="payment_provider")
-ad_status = postgresql.ENUM("pending_approval", "approved", "rejected", "active", "expired", name="ad_status")
-block_target_type = postgresql.ENUM("phone", "ip", "telegram_id", name="block_target_type")
+payment_status = postgresql.ENUM("pending", "succeeded", "failed", "refunded", name="payment_status", create_type=False)
+payment_provider = postgresql.ENUM("stripe", "przelewy24", "payu", "fondy", name="payment_provider", create_type=False)
+ad_status = postgresql.ENUM("pending_approval", "approved", "rejected", "active", "expired", name="ad_status", create_type=False)
+block_target_type = postgresql.ENUM("phone", "ip", "telegram_id", name="block_target_type", create_type=False)
 moderation_decision = postgresql.ENUM(
-    "auto_approved", "auto_rejected", "manual_approved", "manual_rejected", "needs_review", name="moderation_decision"
+    "auto_approved", "auto_rejected", "manual_approved", "manual_rejected", "needs_review", name="moderation_decision",
+    create_type=False,
 )
 
 ALL_ENUMS = [
@@ -305,3 +307,4 @@ def downgrade() -> None:
     bind = op.get_bind()
     for e in reversed(ALL_ENUMS):
         e.drop(bind, checkfirst=True)
+    
